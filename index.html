@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Прехвърляне на звука</title>
-<meta name="claude:search" content="Симулатор кой държи колоните на колата: отляво Android Auto (Spotify, интернет радио) с Play и Пауза, отдясно източниците на колата CD, радио и USB, в средата горе какво се чува, под него обаждане, упътване и асистент. Случаите се четат от файла cases.json. Има история на стъпките, сравнение на трите режима и копиране на български или английски.">
+<title>Who has the speakers</title>
+<meta name="claude:search" content="Simulator of who has the car speakers: Android Auto (Spotify, internet radio) with Play and Pause on the left, the car's CD, FM and USB sources on the right, what is heard at the top middle, and phone call, nav prompt and Assistant below it. Cases are read from cases.json. It keeps a step history, compares three modes side by side and copies the result as text.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -101,11 +101,8 @@ a{color:var(--blue)}
 <body>
 <header class="band">
  <div class="in">
-  <div class="top">
-   <h1 data-t="title">Кой държи колоните</h1>
-   <div class="lang"><button data-l="bg">БГ</button><button data-l="en">EN</button></div>
-  </div>
-  <p data-t="intro">Натискай бутоните като в колата. Горе в средата е това, което се чува. Всяка стъпка се записва долу и се сравнява с другите два режима.</p>
+  <h1>Who has the speakers</h1>
+  <p>Press the buttons as in the car. The top middle shows what you hear. Every step is logged below and compared with the other two modes.</p>
   <div class="tabs" id="tabs"></div>
  </div>
 </header>
@@ -116,36 +113,36 @@ a{color:var(--blue)}
   <div class="stage">
    <div class="box aa" id="aaBox">
     <h2>Android Auto</h2>
-    <p class="k" data-t="aaSub">Spotify, интернет радио</p>
+    <p class="k">Spotify, internet radio</p>
     <p class="stat" id="aaStat"></p>
     <div class="btns two">
      <button class="b" id="play" data-a="play">Play</button>
-     <button class="b" id="pause" data-a="pause" data-t="pause">Пауза</button>
+     <button class="b" id="pause" data-a="pause">Pause</button>
     </div>
     <div class="btns" style="margin-top:8px">
-     <button class="b sm" id="back" data-a="back"><span data-t="back">BACK към екрана на AA</span><small data-t="backSub">веднага след избор в колата</small></button>
+     <button class="b sm" id="back" data-a="back">BACK to the AA screen<small>right after picking a car source</small></button>
     </div>
    </div>
 
    <div class="spk" id="spk" aria-live="polite">
-    <div class="t" data-t="hear">Чува се през колоните</div>
+    <div class="t">Heard through the speakers</div>
     <div class="now" id="spkNow"></div>
     <div class="id" id="spkId"></div>
    </div>
 
    <div class="int">
-    <h3 data-t="intT">Телефонът и гласовете</h3>
-    <p data-t="intP">Минават над двете страни за малко и после звукът се връща. Разговорът е през телефона на колата (0x090), упътването и асистентът – през 0x058.</p>
+    <h3>Phone and voice</h3>
+    <p>They briefly take over both sides, then the sound comes back. A call goes through the car's telephone (0x090), prompts and the Assistant through 0x058.</p>
     <div class="btns">
-     <button class="b" data-a="call" data-t="call">Обаждане</button>
-     <button class="b" data-a="nav" data-t="nav">Упътване</button>
-     <button class="b" data-a="asst" data-t="asst">Асистент</button>
+     <button class="b" data-a="call">Phone call</button>
+     <button class="b" data-a="nav">Nav prompt</button>
+     <button class="b" data-a="asst">Assistant</button>
     </div>
    </div>
 
    <div class="box car" id="carBox">
-    <h2 data-t="carT">Колата (iDrive)</h2>
-    <p class="k" data-t="carSub">Медия: избор на източник</p>
+    <h2>Car (iDrive)</h2>
+    <p class="k">Media: pick a source</p>
     <p class="stat" id="carStat"></p>
     <div class="btns" id="srcBtns"></div>
    </div>
@@ -155,14 +152,14 @@ a{color:var(--blue)}
 
   <div class="tools">
    <div>
-    <h3 data-t="presets">Готови случаи</h3>
+    <h3>Ready cases</h3>
     <div class="row" id="pre"></div>
    </div>
    <div>
-    <h3 data-t="hist">История</h3>
+    <h3>History</h3>
     <div class="row">
-     <button class="btn" id="undo" data-t="undo">Назад една стъпка</button>
-     <button class="btn" id="reset" data-t="reset">Отначало</button>
+     <button class="btn" id="undo">Undo step</button>
+     <button class="btn" id="reset">Start over</button>
     </div>
    </div>
   </div>
@@ -173,16 +170,15 @@ a{color:var(--blue)}
  <div class="in">
   <div class="cmphead">
    <div>
-    <h2 data-t="cmpT">Същите стъпки в трите режима</h2>
+    <h2>Same steps in all three modes</h2>
     <p class="seq" id="seq"></p>
    </div>
    <div class="row">
-    <button class="btn pri" id="cbg">Копирай (БГ)</button>
-    <button class="btn" id="cen">Copy (English)</button>
+    <button class="btn pri" id="copy">Copy as text</button>
    </div>
   </div>
   <p class="toast" id="toast" aria-live="polite"></p>
-  <div class="leg" id="leg"></div>
+  <div class="leg"><span class="ok">works</span><span class="bad">problem</span><span class="want">request to the developers</span><span class="unk">not tested</span></div>
   <div class="cmp" id="cmp"></div>
  </div>
 </section>
@@ -190,134 +186,105 @@ a{color:var(--blue)}
 <section class="band">
  <div class="in notes">
   <div>
-   <h2 data-t="openT">Още не е ясно</h2>
+   <h2>Still unclear</h2>
    <ul id="open"></ul>
   </div>
   <div>
-   <h2 data-t="aboutT">Откъде са данните</h2>
+   <h2>Where the data comes from</h2>
    <p id="about"></p>
-   <p data-t="edit">Случаите са във файла cases.json. Нов случай се добавя с редакция на този файл (виж README.md).</p>
+   <p>The cases live in cases.json. Add a new case by editing that file (see README.md).</p>
   </div>
  </div>
 </section>
 
 <script>
 {
-const U={
- bg:{title:'Кой държи колоните',intro:'Натискай бутоните като в колата. Горе в средата е това, което се чува. Всяка стъпка се записва долу и се сравнява с другите два режима.',aaSub:'Spotify, интернет радио',pause:'Пауза',back:'BACK към екрана на AA',backSub:'веднага след избор в колата',hear:'Чува се през колоните',intT:'Телефонът и гласовете',intP:'Минават над двете страни за малко и после звукът се връща. Разговорът е през телефона на колата (0x090), упътването и асистентът – през 0x058.',call:'Обаждане',nav:'Упътване',asst:'Асистент',carT:'Колата (iDrive)',carSub:'Медия: избор на източник',presets:'Готови случаи',hist:'История',undo:'Назад една стъпка',reset:'Отначало',cmpT:'Същите стъпки в трите режима',openT:'Още не е ясно',aboutT:'Откъде са данните',edit:'Случаите са във файла cases.json. Нов случай се добавя с редакция на този файл (виж README.md).',
-  pick:'Избор',playing:'Свири',playingMute:'Свири, но не се чува',paused:'На пауза',carPlays:'{s} свири',carMuted:'{s} е избран, но не се чува',carDisp:'{s} е изместен от AA',carGone:'Колата не връща {s}',
-  silence:'Тишина',onlyTel:'в таблицата само 0x1c1',held:'AA държи 0x1d0, а телефонът е на пауза',aaPause:'AA – пауза',aaVia:'AA по {c}',back2:'после звукът се връща',
-  start:'Начало: колата е запалена и свири USB, AA е свързан, но на пауза. Натисни бутон.',seq0:'Начало: USB свири',none:'(още няма стъпки)',hearShort:'чува се',
-  nomatch:'Няма описан случай за това. Може да се добави в cases.json.',copied:'Копирано.',nocopy:'Копирането не е разрешено тук.',loadErr:'cases.json не може да се прочете: ',
-  ev:{proven:'доказано',likely:'вероятно',untested:'не е пробвано',requested:'молба',none:''},leg:{ok:'работи',bad:'проблем',want:'молба към разработчиците',unk:'не е пробвано'}},
- en:{title:'Who has the speakers',intro:'Press the buttons as in the car. The top middle shows what you hear. Every step is logged below and compared with the other two modes.',aaSub:'Spotify, internet radio',pause:'Pause',back:'BACK to the AA screen',backSub:'right after picking a car source',hear:'Heard through the speakers',intT:'Phone and voice',intP:'They briefly take over both sides, then the sound comes back. A call goes through the car\'s telephone (0x090), prompts and the Assistant through 0x058.',call:'Phone call',nav:'Nav prompt',asst:'Assistant',carT:'Car (iDrive)',carSub:'Media: pick a source',presets:'Ready cases',hist:'History',undo:'Undo step',reset:'Start over',cmpT:'Same steps in all three modes',openT:'Still unclear',aboutT:'Where the data comes from',edit:'The cases live in cases.json. Add a new case by editing that file (see README.md).',
-  pick:'Pick',playing:'Playing',playingMute:'Playing, but not heard',paused:'Paused',carPlays:'{s} plays',carMuted:'{s} is selected but silent',carDisp:'{s} is displaced by AA',carGone:'The car does not resume {s}',
-  silence:'Silence',onlyTel:'only 0x1c1 in the table',held:'AA holds 0x1d0 while the phone is paused',aaPause:'AA paused',aaVia:'AA via {c}',back2:'then the sound comes back',
-  start:'Start: the car is on and plays USB, AA is connected but paused. Press a button.',seq0:'Start: USB plays',none:'(no steps yet)',hearShort:'speakers',
-  nomatch:'No case is described for this. It can be added to cases.json.',copied:'Copied.',nocopy:'Copying is not allowed here.',loadErr:'cases.json could not be read: ',
-  ev:{proven:'proven',likely:'likely',untested:'not tested',requested:'requested',none:''},leg:{ok:'works',bad:'problem',want:'request to the developers',unk:'not tested'}}
-};
+const EV={proven:'proven',likely:'likely',untested:'not tested',requested:'requested',none:''};
+const NOMATCH='No case is described for this. It can be added to cases.json.';
 const $=id=>document.getElementById(id);
-let D=null,lang=location.hash==='#en'?'en':'bg',st={m:'a',acts:[]},tmpTimer=0;
-const KEY='aa-zvuk-v3';
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.acts))st={m:v.m||'a',acts:v.acts};if(!location.hash&&v&&v.lang)lang=v.lang}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({m:st.m,acts:st.acts,lang}))}catch(e){}};
+let D=null,st={m:'a',acts:[]},tmpTimer=0;
+const KEY='aa-sound-v1';
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.acts))st={m:v.m||'a',acts:v.acts}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const L=o=>o?(o[lang]??o.bg??''):'';
-const u=k=>U[lang][k];
-
 const has=(v,c)=>c==='*'||(Array.isArray(c)?c.includes(v):c===v);
-function actName(a){if(a.startsWith('pick:')){const s=D.sources[a.slice(5)];return u('pick')+' '+(s?L(s):a)}const x=D.actions[a];return x?L(x):a}
-function actNameIn(a,lg){const o=lang;lang=lg;const r=actName(a);lang=o;return r}
-function srcName(k,lg){const s=D.sources[k];return s?(s[lg]??s.bg):k}
+const srcName=k=>D.sources[k]?D.sources[k].name:k;
+function actName(a){if(a.startsWith('pick:'))return 'Pick '+srcName(a.slice(5));const x=D.actions[a];return x?x.name:a}
 
 function step(m,s0,a){
  const base=a.startsWith('pick:')?'pick':a,picked=base==='pick'?a.slice(5):null;
  const ctx=Object.assign({},s0,{same:picked!==null&&picked===s0.src});
  const r=D.rules.find(r=>has(m,r.mode)&&has(base,r.action)&&Object.entries(r.when||{}).every(([k,v])=>has(ctx[k],v)));
- if(!r)return {s:s0,status:'unk',evidence:'none',bg:U.bg.nomatch,en:U.en.nomatch,nomatch:true};
+ if(!r)return {s:s0,status:'unk',evidence:'none',text:NOMATCH};
  let s=s0;
  if(r.then){s=Object.assign({},s0,{jp:false,held:false});for(const[k,v]of Object.entries(r.then))s[k]=v==='$picked'?picked:v}
- const fill=(t,lg)=>String(t||'').replaceAll('{src}',srcName(s0.src,lg)).replaceAll('{new}',picked?srcName(picked,lg):'');
- const out={s,status:r.status,evidence:r.evidence||'none',bg:fill(r.bg,'bg'),en:fill(r.en,'en'),temporary:!!r.temporary};
+ let text=String(r.text||'').replaceAll('{src}',srcName(s0.src)).replaceAll('{new}',picked?srcName(picked):'');
+ const out={s,status:r.status,evidence:r.evidence||'none',text,temporary:!!r.temporary};
  const us=[picked,s.spk==='car'?s.src:null].map(k=>k&&D.sources[k]).find(x=>x&&x.untested);
- if(us&&out.evidence==='proven'){out.evidence='likely';out.bg+=' '+(us.note_bg||'');out.en+=' '+(us.note_en||'')}
+ if(us&&out.evidence==='proven'){out.evidence='likely';out.text+=' '+(us.note||'')}
  return out;
 }
 function sim(m,acts){let s=Object.assign({jp:false,held:false},D.start);const steps=[];for(const a of acts){const r=step(m,s,a);steps.push(Object.assign({a},r));s=r.s}return {s,steps}}
-function spkText(m,s,lg){
- const T=U[lg||lang];
- if(s.spk==='aa')return [s.aa==='play'?'Spotify (AA)':T.aaPause,T.aaVia.replace('{c}',D.modes[m].aa_conn||'?')];
- if(s.spk==='car'){const x=D.sources[s.src];return [srcName(s.src,lg||lang),x?x.conn:'']}
- return [T.silence,s.held?T.held:T.onlyTel];
-}
-function staticText(){
- document.documentElement.lang=lang;document.title=lang==='en'?'Audio handover':'Прехвърляне на звука';
- for(const el of document.querySelectorAll('[data-t]'))el.textContent=u(el.dataset.t);
- for(const b of document.querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',b.dataset.l===lang);
- $('leg').innerHTML=Object.entries(u('leg')).map(([k,v])=>`<span class="${k}">${esc(v)}</span>`).join('');
+function spkText(m,s){
+ if(s.spk==='aa')return [s.aa==='play'?'Spotify (AA)':'AA paused','AA via '+(D.modes[m].aa_conn||'?')];
+ if(s.spk==='car')return [srcName(s.src),D.sources[s.src]?D.sources[s.src].conn:''];
+ return ['Silence',s.held?'AA holds 0x1d0 while the phone is paused':'only 0x1c1 in the table'];
 }
 function draw(){
  if(!D)return;
  if(!D.modes[st.m])st.m=Object.keys(D.modes)[0];
  const MORD=Object.keys(D.modes),m=st.m,r=sim(m,st.acts),s=r.s,last=r.steps[r.steps.length-1];
- $('tabs').innerHTML=MORD.map(k=>`<button data-m="${esc(k)}" aria-pressed="${k===m}">${esc(L(D.modes[k]))}<small>${esc(D.modes[k]['sub_'+lang]||D.modes[k].sub_bg||'')}</small></button>`).join('');
- $('srcBtns').innerHTML=Object.keys(D.sources).map(k=>`<button class="b${s.src===k&&s.spk!=='none'?' sel':''}" data-a="pick:${esc(k)}">${esc(srcName(k,lang))}</button>`).join('');
+ $('tabs').innerHTML=MORD.map(k=>`<button data-m="${esc(k)}" aria-pressed="${k===m}">${esc(D.modes[k].name)}<small>${esc(D.modes[k].sub||'')}</small></button>`).join('');
+ $('srcBtns').innerHTML=Object.keys(D.sources).map(k=>`<button class="b${s.src===k&&s.spk!=='none'?' sel':''}" data-a="pick:${esc(k)}">${esc(srcName(k))}</button>`).join('');
  const [a,b]=spkText(m,s);
  if(!tmpTimer){$('spkNow').textContent=a;$('spkId').textContent=b;$('spk').className='spk'+(s.spk==='none'?' sil':'')}
  $('aaBox').classList.toggle('live',s.spk==='aa');$('carBox').classList.toggle('live',s.spk==='car');
- $('aaStat').textContent=s.aa==='play'?(s.spk==='aa'?u('playing'):u('playingMute')):u('paused');
- const X=srcName(s.src,lang);let cs,bad=false;
- if(s.spk==='car')cs=u('carPlays');
- else if(s.spk==='aa'&&s.src&&last&&last.a.startsWith('pick:')&&last.status==='bad'){cs=u('carMuted');bad=true}
- else if(s.spk==='aa')cs=(D.modes[m].aa_conn==='0xb8'?u('carMuted'):u('carDisp'));
- else {cs=u('carGone');bad=true}
- $('carStat').textContent=cs.replace('{s}',X);$('carStat').className='stat'+(bad?' bad':'');
+ $('aaStat').textContent=s.aa==='play'?(s.spk==='aa'?'Playing':'Playing, but not heard'):'Paused';
+ const X=srcName(s.src);let cs,bad=false;
+ if(s.spk==='car')cs=`${X} plays`;
+ else if(s.spk==='aa'&&last&&last.a.startsWith('pick:')&&last.status==='bad'){cs=`${X} is selected but silent`;bad=true}
+ else if(s.spk==='aa')cs=D.modes[m].aa_conn==='0xb8'?`${X} is selected but silent`:`${X} is displaced by AA`;
+ else {cs=`The car does not resume ${X}`;bad=true}
+ $('carStat').textContent=cs;$('carStat').className='stat'+(bad?' bad':'');
  $('play').disabled=s.aa==='play';$('pause').disabled=s.aa==='pause';
- $('last').innerHTML=last?`<b class="${esc(last.status)}">${esc(actName(last.a))}:</b> ${esc(last[lang])}`:`<span class="empty">${esc(u('start'))}</span>`;
+ $('last').innerHTML=last?`<b class="${esc(last.status)}">${esc(actName(last.a))}:</b> ${esc(last.text)}`:'<span class="empty">Start: the car is on and plays USB, AA is connected but paused. Press a button.</span>';
  $('undo').disabled=!st.acts.length;
- $('pre').innerHTML=(D.presets||[]).map((p,i)=>`<button class="btn lt" data-p="${i}">${esc(L(p))}</button>`).join('');
- $('seq').textContent=u('seq0')+' → '+(st.acts.length?st.acts.map(actName).join(' → '):u('none'));
+ $('pre').innerHTML=(D.presets||[]).map((p,i)=>`<button class="btn lt" data-p="${i}">${esc(p.name)}</button>`).join('');
+ $('seq').textContent='Start: USB plays → '+(st.acts.length?st.acts.map(actName).join(' → '):'(no steps yet)');
  $('cmp').innerHTML=MORD.map(k=>{const q=sim(k,st.acts);
-  return `<div class="col${k===m?' sel':''}"><h3>${esc(L(D.modes[k]))}</h3><p class="m">${esc(D.modes[k]['sub_'+lang]||'')}</p><ol>`+
-  q.steps.map(x=>{const ev=u('ev')[x.evidence]||'';return `<li><b>${esc(actName(x.a))}</b> → <span class="res ${esc(x.status)}">${esc(u('hearShort'))}: ${esc(spkText(k,x.s)[0])}</span>${ev?`<span class="ev res ${esc(x.status)}">${esc(ev)}</span>`:''}<p>${esc(x[lang])}</p></li>`}).join('')+
-  `</ol>${q.steps.length?'':`<p class="empty">${esc(u('hearShort'))}: ${esc(spkText(k,q.s)[0])}</p>`}</div>`}).join('');
- $('open').innerHTML=(D.open||[]).map(o=>`<li>${esc(L(o))}</li>`).join('');
- $('about').textContent=L(D.about);
+  return `<div class="col${k===m?' sel':''}"><h3>${esc(D.modes[k].name)}</h3><p class="m">${esc(D.modes[k].sub||'')}</p><ol>`+
+  q.steps.map(x=>{const ev=EV[x.evidence]||'';return `<li><b>${esc(actName(x.a))}</b> → <span class="res ${esc(x.status)}">speakers: ${esc(spkText(k,x.s)[0])}</span>${ev?`<span class="ev res ${esc(x.status)}">${esc(ev)}</span>`:''}<p>${esc(x.text)}</p></li>`}).join('')+
+  `</ol>${q.steps.length?'':`<p class="empty">speakers: ${esc(spkText(k,q.s)[0])}</p>`}</div>`}).join('');
+ $('open').innerHTML=(D.open||[]).map(o=>`<li>${esc(o)}</li>`).join('');
+ $('about').textContent=D.about||'';
  save();
 }
 function flash(a){
  const x=D.actions[a]||{};
- clearTimeout(tmpTimer);$('spkNow').textContent=x['flash_'+lang]||L(x);$('spkId').textContent=(x.flash_conn?x.flash_conn+', ':'')+u('back2');$('spk').className='spk tmp';
+ clearTimeout(tmpTimer);$('spkNow').textContent=x.flash||x.name||a;$('spkId').textContent=(x.flash_conn?x.flash_conn+', ':'')+'then the sound comes back';$('spk').className='spk tmp';
  tmpTimer=setTimeout(()=>{tmpTimer=0;draw()},1800);
 }
-function text(lg){
- const T=U[lg],en=lg==='en',out=[];
- out.push((en?'Start: car plays USB, AA connected and paused. Steps: ':'Начало: колата свири USB, AA е свързан и на пауза. Стъпки: ')+(st.acts.map(a=>actNameIn(a,lg)).join(' -> ')||(en?'none':'няма')));
- for(const k of Object.keys(D.modes)){const q=sim(k,st.acts),md=D.modes[k];out.push('');out.push((md[lg]||md.bg)+' ('+(md['sub_'+lg]||'')+')');
-  q.steps.forEach((x,i)=>{const ev=T.ev[x.evidence];out.push(`  ${i+1}. ${actNameIn(x.a,lg)} -> ${T.hearShort}: ${spkText(k,x.s,lg)[0]}`+(ev?` [${ev}]`:''));out.push('     '+x[lg])})}
+function text(){
+ const out=['Start: car plays USB, AA connected and paused. Steps: '+(st.acts.map(actName).join(' -> ')||'none')];
+ for(const k of Object.keys(D.modes)){const q=sim(k,st.acts),md=D.modes[k];out.push('');out.push(md.name+' ('+(md.sub||'')+')');
+  q.steps.forEach((x,i)=>{const ev=EV[x.evidence];out.push(`  ${i+1}. ${actName(x.a)} -> speakers: ${spkText(k,x.s)[0]}`+(ev?` [${ev}]`:''));out.push('     '+x.text)})}
  return out.join('\n');
 }
-async function copy(lg){try{await navigator.clipboard.writeText(text(lg));$('toast').textContent=U[lg].copied}catch(e){$('toast').textContent=u('nocopy')}}
 const stopTmp=()=>{clearTimeout(tmpTimer);tmpTimer=0};
 document.addEventListener('click',ev=>{
- const el=ev.target.closest('[data-m],[data-a],[data-p],[data-l]');if(!el||el.disabled||!D)return;
- if(el.dataset.l){lang=el.dataset.l;history.replaceState(null,'',lang==='en'?'#en':location.pathname+location.search);staticText();stopTmp();draw();return}
+ const el=ev.target.closest('[data-m],[data-a],[data-p]');if(!el||el.disabled||!D)return;
  if(el.dataset.m){st.m=el.dataset.m;stopTmp();draw();return}
  if(el.dataset.p){st.acts=D.presets[+el.dataset.p].actions.slice();stopTmp();draw();return}
  const a=el.dataset.a;st.acts.push(a);
  const r=sim(st.m,st.acts),l=r.steps[r.steps.length-1];
  if(l.temporary&&l.status!=='unk'){tmpTimer=1;draw();tmpTimer=0;flash(a)}else{stopTmp();draw()}
 });
-window.addEventListener('hashchange',()=>{lang=location.hash==='#en'?'en':'bg';staticText();draw()});
 $('undo').onclick=()=>{st.acts.pop();stopTmp();draw()};
 $('reset').onclick=()=>{st.acts=[];stopTmp();draw()};
-$('cbg').onclick=()=>copy('bg');
-$('cen').onclick=()=>copy('en');
-staticText();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('toast').textContent='Copied.'}catch(e){$('toast').textContent='Copying is not allowed here.'}};
 fetch('cases.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
  D=j;st.acts=st.acts.filter(a=>D.actions[a]||(a.startsWith('pick:')&&D.sources[a.slice(5)]));draw();
-}).catch(e=>{$('err').hidden=false;$('err').textContent=u('loadErr')+e.message});
+}).catch(e=>{$('err').hidden=false;$('err').textContent='cases.json could not be read: '+e.message});
 }
 </script>
 </body>
