@@ -258,13 +258,10 @@
       "when": {
         "jp": true
       },
-      "then": {
-        "spk": "none",
-        "held": true
-      },
-      "status": "bad",
+      "then": {},
+      "status": "ok",
       "evidence": "likely",
-      "text": "The bug araemo saw on his F30: AA rebuilds 0x1d0 while the phone is paused, so it plays silence. With NBT_BROWSER_IDLE_S=2 the window is ~2 s; not seen on the G30. Fix 123f853, not tested in a car yet."
+      "text": "{src} keeps playing and the phone stays paused. On the G30 (NBT_BROWSER_IDLE_S=2) going back to the AA screen does not take the speakers. Only if BACK comes within the idle window (~2 s here, 10 s by default) can AA rebuild 0x1d0 and play silence: the bug araemo saw on his F30, fix 123f853."
     },
     {
       "mode": "*",
@@ -402,7 +399,7 @@
       ]
     },
     {
-      "name": "Pick, then BACK at once",
+      "name": "Pick while Spotify plays, then BACK",
       "actions": [
         "back",
         "play",
@@ -443,7 +440,7 @@
     "What plays when AA loses the phone while Spotify is playing.",
     "Mode B: calls, prompts, Assistant and BACK are not tested.",
     "Calls, prompts and Assistant during the silence after a pause in mode A.",
-    "BACK right after a pick: seen on araemo's F30, not tested on the G30."
+    "BACK within ~2 s of a pick (araemo's F30 bug): not tested on the G30. The page shows the normal case, BACK after the idle window."
   ],
   "about": "Logs from a G30 (NBT Evo) on 2026-12-14: build 2442a86 (#454), NBT_PAUSE_ON_SOURCE_SWITCH=1, NBT_BROWSER_IDLE_S=2; MOST capture (C03 table); plugin log for FM; test with the checkbox the same day. The BACK bug and fix 123f853 are from araemo in #454. ConnIds: 0x1d0 AA (Entertainment), 0xb8 AA (interrupting), 0x312 USB, 0x001 FM, 0x058 nav prompt/Assistant, 0x090 call, 0x1c1 telephone (always present)."
 }
