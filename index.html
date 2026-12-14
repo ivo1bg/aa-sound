@@ -42,6 +42,8 @@ header button:focus-visible{outline-color:#fff}
 .spk.sil{background:var(--red)}
 .spk.tmp{background:light-dark(#0d2c57,#2a3a55)}
 .stat{font-weight:600;margin:0 0 12px}
+.scr{display:inline-block;font:600 13px Inter,sans-serif;color:var(--blue);border:1.5px solid var(--blue);border-radius:6px;padding:0 6px;vertical-align:4px}
+.scr:empty{display:none}
 .stat.bad{color:var(--red)}
 .btns{display:grid;gap:8px}
 .btns.two{grid-template-columns:1fr 1fr}
@@ -112,7 +114,7 @@ a{color:var(--blue)}
   <div class="err" id="err" hidden></div>
   <div class="stage">
    <div class="box aa" id="aaBox">
-    <h2>Android Auto</h2>
+    <h2>Android Auto <span class="scr" id="aaScr"></span></h2>
     <p class="k">Spotify, internet radio</p>
     <p class="stat" id="aaStat"></p>
     <div class="btns two">
@@ -120,7 +122,7 @@ a{color:var(--blue)}
      <button class="b" id="pause" data-a="pause">Pause</button>
     </div>
     <div class="btns" style="margin-top:8px">
-     <button class="b sm" id="back" data-a="back">BACK to the AA screen<small>right after picking a car source</small></button>
+     <button class="b sm" id="back" data-a="back">BACK to the AA screen<small>from the iDrive menu or right after a pick</small></button>
     </div>
    </div>
 
@@ -141,10 +143,13 @@ a{color:var(--blue)}
    </div>
 
    <div class="box car" id="carBox">
-    <h2>Car (iDrive)</h2>
+    <h2>Car (iDrive) <span class="scr" id="carScr"></span></h2>
     <p class="k">Media: pick a source</p>
     <p class="stat" id="carStat"></p>
     <div class="btns" id="srcBtns"></div>
+    <div class="btns" style="margin-top:8px">
+     <button class="b sm" id="menu" data-a="menu">iDrive Media menu<small>leave the AA screen without picking a source</small></button>
+    </div>
    </div>
   </div>
 
@@ -211,7 +216,14 @@ const has=(v,c)=>c==='*'||(Array.isArray(c)?c.includes(v):c===v);
 const srcName=k=>D.sources[k]?D.sources[k].name:k;
 function actName(a){if(a.startsWith('pick:'))return 'Pick '+srcName(a.slice(5));const x=D.actions[a];return x?x.name:a}
 
+// Which screen a button leaves you on: AA buttons -> the AA screen, car buttons -> the iDrive menu.
+const SCR={play:'aa',pause:'aa',back:'aa',pick:'idrive',menu:'idrive'};
 function step(m,s0,a){
+ const r=step0(m,s0,a),sc=SCR[a.startsWith('pick:')?'pick':a];
+ if(sc)r.s=Object.assign({},r.s,{scr:sc});
+ return r;
+}
+function step0(m,s0,a){
  const base=a.startsWith('pick:')?'pick':a,picked=base==='pick'?a.slice(5):null;
  const ctx=Object.assign({},s0,{same:picked!==null&&picked===s0.src});
  const r=D.rules.find(r=>has(m,r.mode)&&has(base,r.action)&&Object.entries(r.when||{}).every(([k,v])=>has(ctx[k],v)));
@@ -224,7 +236,7 @@ function step(m,s0,a){
  if(us&&out.evidence==='proven'){out.evidence='likely';out.text+=' '+(us.note||'')}
  return out;
 }
-function sim(m,acts){let s=Object.assign({jp:false,held:false},D.start);const steps=[];for(const a of acts){const r=step(m,s,a);steps.push(Object.assign({a},r));s=r.s}return {s,steps}}
+function sim(m,acts){let s=Object.assign({jp:false,held:false,scr:'idrive'},D.start);const steps=[];for(const a of acts){const r=step(m,s,a);steps.push(Object.assign({a},r));s=r.s}return {s,steps}}
 function spkText(m,s){
  if(s.spk==='aa')return [s.aa==='play'?'Spotify (AA)':'AA paused','AA via '+(D.modes[m].aa_conn||'?')];
  if(s.spk==='car')return [srcName(s.src),D.sources[s.src]?D.sources[s.src].conn:''];
@@ -247,6 +259,8 @@ function draw(){
  else {cs=`The car does not resume ${X}`;bad=true}
  $('carStat').textContent=cs;$('carStat').className='stat'+(bad?' bad':'');
  $('play').disabled=s.aa==='play';$('pause').disabled=s.aa==='pause';
+ $('back').disabled=s.scr==='aa';$('menu').disabled=s.scr==='idrive';
+ $('aaScr').textContent=s.scr==='aa'?'on screen':'';$('carScr').textContent=s.scr==='idrive'?'on screen':'';
  $('last').innerHTML=last?`<b class="${esc(last.status)}">${esc(actName(last.a))}:</b> ${esc(last.text)}`:'<span class="empty">Start: the car is on and plays USB, AA is connected but paused. Press a button.</span>';
  $('undo').disabled=!st.acts.length;
  $('pre').innerHTML=(D.presets||[]).map((p,i)=>`<button class="btn lt" data-p="${i}">${esc(p.name)}</button>`).join('');

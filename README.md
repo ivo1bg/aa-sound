@@ -29,7 +29,7 @@ The page itself has no case logic in it. All cases are in **`cases.json`**.
 | field | meaning |
 |---|---|
 | `mode` | `"a"`, `"b"`, `"w"`, a list of them, or `"*"` for all |
-| `action` | `play`, `pause`, `back`, `call`, `nav`, `asst`, or `pick` (any car source); also a list |
+| `action` | `play`, `pause`, `back`, `menu`, `call`, `nav`, `asst`, or `pick` (any car source); also a list |
 | `when` | conditions on the state before the step (all must hold). Each value can be a list. |
 | `then` | the new state. Leave it out to keep the state as it is (a step that changes nothing, or a case that is not tested). |
 | `temporary` | `true` for call / prompt / Assistant: the speakers box shows the interruption for a moment, then goes back. |
@@ -45,6 +45,7 @@ The page itself has no case logic in it. All cases are in **`cases.json`**.
 - `jp`: `true` right after a pick paused the phone. It is reset on the next step.
 - `held`: `true` when AA holds `0x1d0` but plays nothing. Also reset on the next step.
 - `same` (only in `when`): the picked source is already the selected one.
+- `scr` (only in `when`): which screen is shown, `aa` or `idrive`. The page sets it by itself: Play, Pause and BACK leave you on the AA screen; picking a source and `menu` (the iDrive Media menu) leave you in iDrive.
 
 The start state is in `start`. Ready-made sequences are in `presets`, and open questions in `open`. A new car source goes in `sources` (`"untested": true` turns "proven" into "likely" for it and adds its `note`).
 

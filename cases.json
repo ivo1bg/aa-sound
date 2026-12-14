@@ -3,7 +3,8 @@
   "start": {
     "src": "usb",
     "aa": "pause",
-    "spk": "car"
+    "spk": "car",
+    "scr": "idrive"
   },
   "modes": {
     "a": {
@@ -46,7 +47,10 @@
       "name": "Pause in AA"
     },
     "back": {
-      "name": "BACK to the AA screen right after"
+      "name": "BACK to the AA screen"
+    },
+    "menu": {
+      "name": "iDrive Media menu"
     },
     "call": {
       "name": "Phone call",
@@ -270,6 +274,13 @@
       "text": "Only shows the AA screen, the sound does not change."
     },
     {
+      "mode": "*",
+      "action": "menu",
+      "status": "nop",
+      "evidence": "likely",
+      "text": "Only the screen changes to the iDrive Media menu. The sound does not change: what was playing keeps playing (everyday use, not checked in a log)."
+    },
+    {
       "mode": "b",
       "action": [
         "call",
@@ -391,6 +402,14 @@
       "actions": [
         "play",
         "pick:fm",
+        "back"
+      ]
+    },
+    {
+      "name": "Menu while Spotify plays, then back",
+      "actions": [
+        "play",
+        "menu",
         "back"
       ]
     },
