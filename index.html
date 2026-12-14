@@ -44,6 +44,9 @@ header button:focus-visible{outline-color:#fff}
 .stat{font-weight:600;margin:0 0 12px}
 .scr{display:inline-block;font:600 13px Inter,sans-serif;color:var(--blue);border:1.5px solid var(--blue);border-radius:6px;padding:0 6px;vertical-align:4px}
 .scr:empty{display:none}
+.box.dim>*:not(.keep){opacity:.4}
+.box.dim .hint{display:block}
+.hint{display:none;font-size:14px;color:var(--mut);margin:8px 0 0}
 .stat.bad{color:var(--red)}
 .btns{display:grid;gap:8px}
 .btns.two{grid-template-columns:1fr 1fr}
@@ -121,9 +124,10 @@ a{color:var(--blue)}
      <button class="b" id="play" data-a="play">Play</button>
      <button class="b" id="pause" data-a="pause">Pause</button>
     </div>
-    <div class="btns" style="margin-top:8px">
+    <div class="btns keep" style="margin-top:8px">
      <button class="b sm" id="back" data-a="back">BACK to the AA screen<small>from the iDrive menu or right after a pick</small></button>
     </div>
+    <p class="hint keep">iDrive is on screen: press BACK to reach Play and Pause.</p>
    </div>
 
    <div class="spk" id="spk" aria-live="polite">
@@ -258,7 +262,9 @@ function draw(){
  else if(s.spk==='aa')cs=D.modes[m].aa_conn==='0xb8'?`${X} is selected but silent`:`${X} is displaced by AA`;
  else {cs=`The car does not resume ${X}`;bad=true}
  $('carStat').textContent=cs;$('carStat').className='stat'+(bad?' bad':'');
- $('play').disabled=s.aa==='play';$('pause').disabled=s.aa==='pause';
+ const off=s.scr!=='aa';
+ $('play').disabled=off||s.aa==='play';$('pause').disabled=off||s.aa==='pause';
+ $('aaBox').classList.toggle('dim',off);
  $('back').disabled=s.scr==='aa';$('menu').disabled=s.scr==='idrive';
  $('aaScr').textContent=s.scr==='aa'?'on screen':'';$('carScr').textContent=s.scr==='idrive'?'on screen':'';
  $('last').innerHTML=last?`<b class="${esc(last.status)}">${esc(actName(last.a))}:</b> ${esc(last.text)}`:'<span class="empty">Start: the car is on and plays USB, AA is connected but paused. Press a button.</span>';

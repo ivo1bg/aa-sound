@@ -378,6 +378,7 @@
     {
       "name": "Weak signal: pause",
       "actions": [
+        "back",
         "play",
         "pause"
       ]
@@ -386,6 +387,7 @@
       "name": "FM, then Spotify, then pause",
       "actions": [
         "pick:fm",
+        "back",
         "play",
         "pause"
       ]
@@ -393,6 +395,7 @@
     {
       "name": "Pick USB while Spotify plays",
       "actions": [
+        "back",
         "play",
         "pick:usb"
       ]
@@ -400,6 +403,7 @@
     {
       "name": "Pick, then BACK at once",
       "actions": [
+        "back",
         "play",
         "pick:fm",
         "back"
@@ -408,6 +412,7 @@
     {
       "name": "Menu while Spotify plays, then back",
       "actions": [
+        "back",
         "play",
         "menu",
         "back"
@@ -416,6 +421,7 @@
     {
       "name": "Pause, then Play again",
       "actions": [
+        "back",
         "play",
         "pause",
         "play"
@@ -424,6 +430,7 @@
     {
       "name": "Phone call",
       "actions": [
+        "back",
         "play",
         "call"
       ]
