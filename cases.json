@@ -397,6 +397,7 @@
       "actions": [
         "back",
         "play",
+        "menu",
         "pick:usb"
       ]
     },
@@ -405,6 +406,7 @@
       "actions": [
         "back",
         "play",
+        "menu",
         "pick:fm",
         "back"
       ]

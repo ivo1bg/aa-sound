@@ -151,9 +151,10 @@ a{color:var(--blue)}
     <p class="k">Media: pick a source</p>
     <p class="stat" id="carStat"></p>
     <div class="btns" id="srcBtns"></div>
-    <div class="btns" style="margin-top:8px">
-     <button class="b sm" id="menu" data-a="menu">iDrive Media menu<small>leave the AA screen without picking a source</small></button>
+    <div class="btns keep" style="margin-top:8px">
+     <button class="b sm" id="menu" data-a="menu">iDrive Media menu<small>leave the AA screen to reach the sources</small></button>
     </div>
+    <p class="hint keep">AA is on screen: open the iDrive Media menu to pick a source.</p>
    </div>
   </div>
 
@@ -264,7 +265,8 @@ function draw(){
  $('carStat').textContent=cs;$('carStat').className='stat'+(bad?' bad':'');
  const off=s.scr!=='aa';
  $('play').disabled=off||s.aa==='play';$('pause').disabled=off||s.aa==='pause';
- $('aaBox').classList.toggle('dim',off);
+ $('aaBox').classList.toggle('dim',off);$('carBox').classList.toggle('dim',!off);
+ for(const b of $('srcBtns').querySelectorAll('button'))b.disabled=!off;
  $('back').disabled=s.scr==='aa';$('menu').disabled=s.scr==='idrive';
  $('aaScr').textContent=s.scr==='aa'?'on screen':'';$('carScr').textContent=s.scr==='idrive'?'on screen':'';
  $('last').innerHTML=last?`<b class="${esc(last.status)}">${esc(actName(last.a))}:</b> ${esc(last.text)}`:'<span class="empty">Start: the car is on and plays USB, AA is connected but paused. Press a button.</span>';
