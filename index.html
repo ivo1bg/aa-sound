@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прехвърляне на звука</title>
+<meta name="claude:search" content="Симулатор кой държи колоните на колата: отляво Android Auto (Spotify, интернет радио) с Play и Пауза, отдясно източниците на колата CD, радио и USB, в средата горе какво се чува, под него обаждане, упътване и асистент. Случаите се четат от файла cases.json. Има история на стъпките, сравнение на трите режима и копиране на български или английски.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111418);--ink:light-dark(#121417,#e9edf2);--mut:light-dark(#596069,#9aa3ae);--pan:light-dark(#eef1f4,#1b2027);--line:light-dark(#cfd5dc,#323a44);--blue:light-dark(#1c69d4,#5b9cf2);--red:light-dark(#cc1f17,#ff6a61);--grey:light-dark(#8d949d,#737c87);--head:light-dark(#1c69d4,#123f80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(4vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--head);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:start}
+header h1{font-size:clamp(30px,4.4vw,46px)}
+header p{margin:6px 0 16px;max-width:70ch;opacity:.92}
+.lang{display:flex;gap:6px}
+.lang button,.tabs button{font:600 15px/1.2 Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer;text-align:left}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:48px;padding:8px 16px}
+.tabs button small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.tabs button[aria-pressed=true],.lang button[aria-pressed=true]{background:#fff;color:#0d2c57;border-color:#fff}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header button:focus-visible{outline-color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"aa spk car" "aa int car";gap:18px 22px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"spk" "aa" "car" "int"}}
+.box{border:2px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--pan)}
+.box.live{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.box h2{font-size:22px}
+.box .k{font-size:14px;color:var(--mut);margin:2px 0 12px}
+.aa{grid-area:aa}.car{grid-area:car}.int{grid-area:int}
+.spk{grid-area:spk;background:var(--blue);color:#fff;border-radius:16px;padding:18px 20px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.spk .t{font-size:14px;opacity:.85}
+.spk .now{font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight",Inter,sans-serif;margin:6px 0}
+.spk .id{font-size:14px;opacity:.85}
+.spk.sil{background:var(--red)}
+.spk.tmp{background:light-dark(#0d2c57,#2a3a55)}
+.stat{font-weight:600;margin:0 0 12px}
+.stat.bad{color:var(--red)}
+.btns{display:grid;gap:8px}
+.btns.two{grid-template-columns:1fr 1fr}
+.b{min-height:52px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 17px Inter,sans-serif;cursor:pointer}
+.b:hover:not(:disabled){border-color:var(--blue)}
+.b:disabled{opacity:.4;cursor:default}
+.b.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.b.sm{min-height:44px;font:400 15px Inter,sans-serif}
+.b small{display:block;font:400 13px Inter,sans-serif;opacity:.75}
+.int{border:2px dashed var(--line);border-radius:16px;padding:14px 16px}
+.int h3{font-size:17px}
+.int p{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.int .btns{grid-template-columns:repeat(3,minmax(0,1fr))}
+.int .b{font-size:15px}
+.last{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:var(--pan);min-height:3em}
+.last b.bad{color:var(--red)}.last b.want{color:var(--blue)}.last b.unk{color:var(--grey)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--pan);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.lt{font-weight:400;background:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.tools{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;margin-top:16px}
+.tools h3{font-size:15px;color:var(--mut);font-weight:600;margin:0 0 6px;font-family:Inter,sans-serif}
+.cmpband{background:var(--pan)}
+.cmphead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;margin-bottom:10px}
+.cmphead h2{font-size:clamp(24px,3vw,32px)}
+.seq{color:var(--mut);margin:6px 0 0}
+.toast{font-size:14px;color:var(--mut);min-height:1.5em;margin:0 0 6px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.col{background:var(--bg);border-radius:12px;padding:16px 18px;border:1.5px solid var(--line)}
+.col.sel{border-color:var(--blue)}
+.col h3{font-size:18px}
+.col .m{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.col ol{margin:0;padding-left:22px}
+.col li{margin:0 0 12px}
+.col li p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.res{font-weight:600}
+.res.bad{color:var(--red)}.res.want{color:var(--blue)}.res.unk,.res.nop{color:var(--grey)}
+.ev{display:inline-block;font-size:13px;font-weight:600;padding:0 7px;border-radius:6px;border:1px solid currentColor;margin-left:6px;vertical-align:1px}
+.empty{color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin:0 0 14px}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:currentColor;vertical-align:-1px;margin-right:6px}
+.leg .ok{color:var(--ink)}.leg .bad{color:var(--red)}.leg .want{color:var(--blue)}.leg .unk{color:var(--grey)}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
+.notes h2{font-size:20px;margin-bottom:8px}
+.notes ul{margin:0;padding-left:20px}
+.notes li{margin-bottom:6px}
+.notes p{margin:0 0 10px;color:var(--mut);font-size:15px}
+.err{background:var(--red);color:#fff;padding:14px 18px;border-radius:12px;margin-bottom:16px}
+.err[hidden]{display:none}
+a{color:var(--blue)}
+@media(prefers-reduced-motion:no-preference){.spk,.box{transition:background-color .25s,border-color .25s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <div class="top">
+   <h1 data-t="title">Кой държи колоните</h1>
+   <div class="lang"><button data-l="bg">БГ</button><button data-l="en">EN</button></div>
+  </div>
+  <p data-t="intro">Натискай бутоните като в колата. Горе в средата е това, което се чува. Всяка стъпка се записва долу и се сравнява с другите два режима.</p>
+  <div class="tabs" id="tabs"></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="in">
+  <div class="err" id="err" hidden></div>
+  <div class="stage">
+   <div class="box aa" id="aaBox">
+    <h2>Android Auto</h2>
+    <p class="k" data-t="aaSub">Spotify, интернет радио</p>
+    <p class="stat" id="aaStat"></p>
+    <div class="btns two">
+     <button class="b" id="play" data-a="play">Play</button>
+     <button class="b" id="pause" data-a="pause" data-t="pause">Пауза</button>
+    </div>
+    <div class="btns" style="margin-top:8px">
+     <button class="b sm" id="back" data-a="back"><span data-t="back">BACK към екрана на AA</span><small data-t="backSub">веднага след избор в колата</small></button>
+    </div>
+   </div>
+
+   <div class="spk" id="spk" aria-live="polite">
+    <div class="t" data-t="hear">Чува се през колоните</div>
+    <div class="now" id="spkNow"></div>
+    <div class="id" id="spkId"></div>
+   </div>
+
+   <div class="int">
+    <h3 data-t="intT">Телефонът и гласовете</h3>
+    <p data-t="intP">Минават над двете страни за малко и после звукът се връща. Разговорът е през телефона на колата (0x090), упътването и асистентът – през 0x058.</p>
+    <div class="btns">
+     <button class="b" data-a="call" data-t="call">Обаждане</button>
+     <button class="b" data-a="nav" data-t="nav">Упътване</button>
+     <button class="b" data-a="asst" data-t="asst">Асистент</button>
+    </div>
+   </div>
+
+   <div class="box car" id="carBox">
+    <h2 data-t="carT">Колата (iDrive)</h2>
+    <p class="k" data-t="carSub">Медия: избор на източник</p>
+    <p class="stat" id="carStat"></p>
+    <div class="btns" id="srcBtns"></div>
+   </div>
+  </div>
+
+  <div class="last" id="last"></div>
+
+  <div class="tools">
+   <div>
+    <h3 data-t="presets">Готови случаи</h3>
+    <div class="row" id="pre"></div>
+   </div>
+   <div>
+    <h3 data-t="hist">История</h3>
+    <div class="row">
+     <button class="btn" id="undo" data-t="undo">Назад една стъпка</button>
+     <button class="btn" id="reset" data-t="reset">Отначало</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band cmpband">
+ <div class="in">
+  <div class="cmphead">
+   <div>
+    <h2 data-t="cmpT">Същите стъпки в трите режима</h2>
+    <p class="seq" id="seq"></p>
+   </div>
+   <div class="row">
+    <button class="btn pri" id="cbg">Копирай (БГ)</button>
+    <button class="btn" id="cen">Copy (English)</button>
+   </div>
+  </div>
+  <p class="toast" id="toast" aria-live="polite"></p>
+  <div class="leg" id="leg"></div>
+  <div class="cmp" id="cmp"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in notes">
+  <div>
+   <h2 data-t="openT">Още не е ясно</h2>
+   <ul id="open"></ul>
+  </div>
+  <div>
+   <h2 data-t="aboutT">Откъде са данните</h2>
+   <p id="about"></p>
+   <p data-t="edit">Случаите са във файла cases.json. Нов случай се добавя с редакция на този файл (виж README.md).</p>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const U={
+ bg:{title:'Кой държи колоните',intro:'Натискай бутоните като в колата. Горе в средата е това, което се чува. Всяка стъпка се записва долу и се сравнява с другите два режима.',aaSub:'Spotify, интернет радио',pause:'Пауза',back:'BACK към екрана на AA',backSub:'веднага след избор в колата',hear:'Чува се през колоните',intT:'Телефонът и гласовете',intP:'Минават над двете страни за малко и после звукът се връща. Разговорът е през телефона на колата (0x090), упътването и асистентът – през 0x058.',call:'Обаждане',nav:'Упътване',asst:'Асистент',carT:'Колата (iDrive)',carSub:'Медия: избор на източник',presets:'Готови случаи',hist:'История',undo:'Назад една стъпка',reset:'Отначало',cmpT:'Същите стъпки в трите режима',openT:'Още не е ясно',aboutT:'Откъде са данните',edit:'Случаите са във файла cases.json. Нов случай се добавя с редакция на този файл (виж README.md).',
+  pick:'Избор',playing:'Свири',playingMute:'Свири, но не се чува',paused:'На пауза',carPlays:'{s} свири',carMuted:'{s} е избран, но не се чува',carDisp:'{s} е изместен от AA',carGone:'Колата не връща {s}',
+  silence:'Тишина',onlyTel:'в таблицата само 0x1c1',held:'AA държи 0x1d0, а телефонът е на пауза',aaPause:'AA – пауза',aaVia:'AA по {c}',back2:'после звукът се връща',
+  start:'Начало: колата е запалена и свири USB, AA е свързан, но на пауза. Натисни бутон.',seq0:'Начало: USB свири',none:'(още няма стъпки)',hearShort:'чува се',
+  nomatch:'Няма описан случай за това. Може да се добави в cases.json.',copied:'Копирано.',nocopy:'Копирането не е разрешено тук.',loadErr:'cases.json не може да се прочете: ',
+  ev:{proven:'доказано',likely:'вероятно',untested:'не е пробвано',requested:'молба',none:''},leg:{ok:'работи',bad:'проблем',want:'молба към разработчиците',unk:'не е пробвано'}},
+ en:{title:'Who has the speakers',intro:'Press the buttons as in the car. The top middle shows what you hear. Every step is logged below and compared with the other two modes.',aaSub:'Spotify, internet radio',pause:'Pause',back:'BACK to the AA screen',backSub:'right after picking a car source',hear:'Heard through the speakers',intT:'Phone and voice',intP:'They briefly take over both sides, then the sound comes back. A call goes through the car\'s telephone (0x090), prompts and the Assistant through 0x058.',call:'Phone call',nav:'Nav prompt',asst:'Assistant',carT:'Car (iDrive)',carSub:'Media: pick a source',presets:'Ready cases',hist:'History',undo:'Undo step',reset:'Start over',cmpT:'Same steps in all three modes',openT:'Still unclear',aboutT:'Where the data comes from',edit:'The cases live in cases.json. Add a new case by editing that file (see README.md).',
+  pick:'Pick',playing:'Playing',playingMute:'Playing, but not heard',paused:'Paused',carPlays:'{s} plays',carMuted:'{s} is selected but silent',carDisp:'{s} is displaced by AA',carGone:'The car does not resume {s}',
+  silence:'Silence',onlyTel:'only 0x1c1 in the table',held:'AA holds 0x1d0 while the phone is paused',aaPause:'AA paused',aaVia:'AA via {c}',back2:'then the sound comes back',
+  start:'Start: the car is on and plays USB, AA is connected but paused. Press a button.',seq0:'Start: USB plays',none:'(no steps yet)',hearShort:'speakers',
+  nomatch:'No case is described for this. It can be added to cases.json.',copied:'Copied.',nocopy:'Copying is not allowed here.',loadErr:'cases.json could not be read: ',
+  ev:{proven:'proven',likely:'likely',untested:'not tested',requested:'requested',none:''},leg:{ok:'works',bad:'problem',want:'request to the developers',unk:'not tested'}}
+};
+const $=id=>document.getElementById(id);
+let D=null,lang=location.hash==='#en'?'en':'bg',st={m:'a',acts:[]},tmpTimer=0;
+const KEY='aa-zvuk-v3';
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.acts))st={m:v.m||'a',acts:v.acts};if(!location.hash&&v&&v.lang)lang=v.lang}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({m:st.m,acts:st.acts,lang}))}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=o=>o?(o[lang]??o.bg??''):'';
+const u=k=>U[lang][k];
+
+const has=(v,c)=>c==='*'||(Array.isArray(c)?c.includes(v):c===v);
+function actName(a){if(a.startsWith('pick:')){const s=D.sources[a.slice(5)];return u('pick')+' '+(s?L(s):a)}const x=D.actions[a];return x?L(x):a}
+function actNameIn(a,lg){const o=lang;lang=lg;const r=actName(a);lang=o;return r}
+function srcName(k,lg){const s=D.sources[k];return s?(s[lg]??s.bg):k}
+
+function step(m,s0,a){
+ const base=a.startsWith('pick:')?'pick':a,picked=base==='pick'?a.slice(5):null;
+ const ctx=Object.assign({},s0,{same:picked!==null&&picked===s0.src});
+ const r=D.rules.find(r=>has(m,r.mode)&&has(base,r.action)&&Object.entries(r.when||{}).every(([k,v])=>has(ctx[k],v)));
+ if(!r)return {s:s0,status:'unk',evidence:'none',bg:U.bg.nomatch,en:U.en.nomatch,nomatch:true};
+ let s=s0;
+ if(r.then){s=Object.assign({},s0,{jp:false,held:false});for(const[k,v]of Object.entries(r.then))s[k]=v==='$picked'?picked:v}
+ const fill=(t,lg)=>String(t||'').replaceAll('{src}',srcName(s0.src,lg)).replaceAll('{new}',picked?srcName(picked,lg):'');
+ const out={s,status:r.status,evidence:r.evidence||'none',bg:fill(r.bg,'bg'),en:fill(r.en,'en'),temporary:!!r.temporary};
+ const us=[picked,s.spk==='car'?s.src:null].map(k=>k&&D.sources[k]).find(x=>x&&x.untested);
+ if(us&&out.evidence==='proven'){out.evidence='likely';out.bg+=' '+(us.note_bg||'');out.en+=' '+(us.note_en||'')}
+ return out;
+}
+function sim(m,acts){let s=Object.assign({jp:false,held:false},D.start);const steps=[];for(const a of acts){const r=step(m,s,a);steps.push(Object.assign({a},r));s=r.s}return {s,steps}}
+function spkText(m,s,lg){
+ const T=U[lg||lang];
+ if(s.spk==='aa')return [s.aa==='play'?'Spotify (AA)':T.aaPause,T.aaVia.replace('{c}',D.modes[m].aa_conn||'?')];
+ if(s.spk==='car'){const x=D.sources[s.src];return [srcName(s.src,lg||lang),x?x.conn:'']}
+ return [T.silence,s.held?T.held:T.onlyTel];
+}
+function staticText(){
+ document.documentElement.lang=lang;document.title=lang==='en'?'Audio handover':'Прехвърляне на звука';
+ for(const el of document.querySelectorAll('[data-t]'))el.textContent=u(el.dataset.t);
+ for(const b of document.querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',b.dataset.l===lang);
+ $('leg').innerHTML=Object.entries(u('leg')).map(([k,v])=>`<span class="${k}">${esc(v)}</span>`).join('');
+}
+function draw(){
+ if(!D)return;
+ if(!D.modes[st.m])st.m=Object.keys(D.modes)[0];
+ const MORD=Object.keys(D.modes),m=st.m,r=sim(m,st.acts),s=r.s,last=r.steps[r.steps.length-1];
+ $('tabs').innerHTML=MORD.map(k=>`<button data-m="${esc(k)}" aria-pressed="${k===m}">${esc(L(D.modes[k]))}<small>${esc(D.modes[k]['sub_'+lang]||D.modes[k].sub_bg||'')}</small></button>`).join('');
+ $('srcBtns').innerHTML=Object.keys(D.sources).map(k=>`<button class="b${s.src===k&&s.spk!=='none'?' sel':''}" data-a="pick:${esc(k)}">${esc(srcName(k,lang))}</button>`).join('');
+ const [a,b]=spkText(m,s);
+ if(!tmpTimer){$('spkNow').textContent=a;$('spkId').textContent=b;$('spk').className='spk'+(s.spk==='none'?' sil':'')}
+ $('aaBox').classList.toggle('live',s.spk==='aa');$('carBox').classList.toggle('live',s.spk==='car');
+ $('aaStat').textContent=s.aa==='play'?(s.spk==='aa'?u('playing'):u('playingMute')):u('paused');
+ const X=srcName(s.src,lang);let cs,bad=false;
+ if(s.spk==='car')cs=u('carPlays');
+ else if(s.spk==='aa'&&s.src&&last&&last.a.startsWith('pick:')&&last.status==='bad'){cs=u('carMuted');bad=true}
+ else if(s.spk==='aa')cs=(D.modes[m].aa_conn==='0xb8'?u('carMuted'):u('carDisp'));
+ else {cs=u('carGone');bad=true}
+ $('carStat').textContent=cs.replace('{s}',X);$('carStat').className='stat'+(bad?' bad':'');
+ $('play').disabled=s.aa==='play';$('pause').disabled=s.aa==='pause';
+ $('last').innerHTML=last?`<b class="${esc(last.status)}">${esc(actName(last.a))}:</b> ${esc(last[lang])}`:`<span class="empty">${esc(u('start'))}</span>`;
+ $('undo').disabled=!st.acts.length;
+ $('pre').innerHTML=(D.presets||[]).map((p,i)=>`<button class="btn lt" data-p="${i}">${esc(L(p))}</button>`).join('');
+ $('seq').textContent=u('seq0')+' → '+(st.acts.length?st.acts.map(actName).join(' → '):u('none'));
+ $('cmp').innerHTML=MORD.map(k=>{const q=sim(k,st.acts);
+  return `<div class="col${k===m?' sel':''}"><h3>${esc(L(D.modes[k]))}</h3><p class="m">${esc(D.modes[k]['sub_'+lang]||'')}</p><ol>`+
+  q.steps.map(x=>{const ev=u('ev')[x.evidence]||'';return `<li><b>${esc(actName(x.a))}</b> → <span class="res ${esc(x.status)}">${esc(u('hearShort'))}: ${esc(spkText(k,x.s)[0])}</span>${ev?`<span class="ev res ${esc(x.status)}">${esc(ev)}</span>`:''}<p>${esc(x[lang])}</p></li>`}).join('')+
+  `</ol>${q.steps.length?'':`<p class="empty">${esc(u('hearShort'))}: ${esc(spkText(k,q.s)[0])}</p>`}</div>`}).join('');
+ $('open').innerHTML=(D.open||[]).map(o=>`<li>${esc(L(o))}</li>`).join('');
+ $('about').textContent=L(D.about);
+ save();
+}
+function flash(a){
+ const x=D.actions[a]||{};
+ clearTimeout(tmpTimer);$('spkNow').textContent=x['flash_'+lang]||L(x);$('spkId').textContent=(x.flash_conn?x.flash_conn+', ':'')+u('back2');$('spk').className='spk tmp';
+ tmpTimer=setTimeout(()=>{tmpTimer=0;draw()},1800);
+}
+function text(lg){
+ const T=U[lg],en=lg==='en',out=[];
+ out.push((en?'Start: car plays USB, AA connected and paused. Steps: ':'Начало: колата свири USB, AA е свързан и на пауза. Стъпки: ')+(st.acts.map(a=>actNameIn(a,lg)).join(' -> ')||(en?'none':'няма')));
+ for(const k of Object.keys(D.modes)){const q=sim(k,st.acts),md=D.modes[k];out.push('');out.push((md[lg]||md.bg)+' ('+(md['sub_'+lg]||'')+')');
+  q.steps.forEach((x,i)=>{const ev=T.ev[x.evidence];out.push(`  ${i+1}. ${actNameIn(x.a,lg)} -> ${T.hearShort}: ${spkText(k,x.s,lg)[0]}`+(ev?` [${ev}]`:''));out.push('     '+x[lg])})}
+ return out.join('\n');
+}
+async function copy(lg){try{await navigator.clipboard.writeText(text(lg));$('toast').textContent=U[lg].copied}catch(e){$('toast').textContent=u('nocopy')}}
+const stopTmp=()=>{clearTimeout(tmpTimer);tmpTimer=0};
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('[data-m],[data-a],[data-p],[data-l]');if(!el||el.disabled||!D)return;
+ if(el.dataset.l){lang=el.dataset.l;history.replaceState(null,'',lang==='en'?'#en':location.pathname+location.search);staticText();stopTmp();draw();return}
+ if(el.dataset.m){st.m=el.dataset.m;stopTmp();draw();return}
+ if(el.dataset.p){st.acts=D.presets[+el.dataset.p].actions.slice();stopTmp();draw();return}
+ const a=el.dataset.a;st.acts.push(a);
+ const r=sim(st.m,st.acts),l=r.steps[r.steps.length-1];
+ if(l.temporary&&l.status!=='unk'){tmpTimer=1;draw();tmpTimer=0;flash(a)}else{stopTmp();draw()}
+});
+window.addEventListener('hashchange',()=>{lang=location.hash==='#en'?'en':'bg';staticText();draw()});
+$('undo').onclick=()=>{st.acts.pop();stopTmp();draw()};
+$('reset').onclick=()=>{st.acts=[];stopTmp();draw()};
+$('cbg').onclick=()=>copy('bg');
+$('cen').onclick=()=>copy('en');
+staticText();
+fetch('cases.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
+ D=j;st.acts=st.acts.filter(a=>D.actions[a]||(a.startsWith('pick:')&&D.sources[a.slice(5)]));draw();
+}).catch(e=>{$('err').hidden=false;$('err').textContent=u('loadErr')+e.message});
+}
+</script>
+</body>
+</html>
