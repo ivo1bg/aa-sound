@@ -204,7 +204,7 @@ const NOMATCH='No case is described for this. It can be added to cases.json.';
 const $=id=>document.getElementById(id);
 let D=null,st={m:'a',acts:[]},tmpTimer=0;
 const KEY='aa-sound-v1';
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&Array.isArray(v.acts))st={m:v.m||'a',acts:v.acts}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.m)st.m=v.m}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const has=(v,c)=>c==='*'||(Array.isArray(c)?c.includes(v):c===v);
