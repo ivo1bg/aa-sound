@@ -23,6 +23,11 @@ header p{margin:6px 0 16px;max-width:70ch;opacity:.92}
 .lang{display:flex;gap:6px}
 .lang button,.tabs button{font:600 15px/1.2 Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer;text-align:left}
 .tabs{display:flex;flex-wrap:wrap;gap:8px}
+.cars{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 12px}
+.cars span{font-weight:600;margin-right:4px}
+.cars small{flex-basis:100%;font-size:13px;opacity:.85}
+.cars button{font:600 14px/1.2 Inter,sans-serif;min-height:40px;padding:6px 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer}
+.cars button[aria-pressed=true]{background:#fff;color:#0d2c57;border-color:#fff}
 .tabs button{min-height:48px;padding:8px 16px}
 .tabs button small{display:block;font-weight:400;font-size:13px;opacity:.85}
 .tabs button[aria-pressed=true],.lang button[aria-pressed=true]{background:#fff;color:#0d2c57;border-color:#fff}
@@ -108,6 +113,7 @@ a{color:var(--blue)}
  <div class="in">
   <h1>Who has the speakers</h1>
   <p>Press the buttons as in the car. The top middle shows what you hear. Every step is logged below and compared with the other two modes.</p>
+  <div class="cars" id="cars"></div>
   <div class="tabs" id="tabs"></div>
  </div>
 </header>
@@ -287,7 +293,7 @@ function flash(a){
  tmpTimer=setTimeout(()=>{tmpTimer=0;draw()},1800);
 }
 function text(){
- const out=['Start: car plays USB, AA connected and paused. Steps: '+(st.acts.map(actName).join(' -> ')||'none')];
+ const out=[car?'Car: '+car.name+(car.setup?' ('+car.setup+')':''):'','Start: car plays USB, AA connected and paused. Steps: '+(st.acts.map(actName).join(' -> ')||'none')];
  for(const k of Object.keys(D.modes)){const q=sim(k,st.acts),md=D.modes[k];out.push('');out.push(md.name+' ('+(md.sub||'')+')');
   q.steps.forEach((x,i)=>{const ev=EV[x.evidence];out.push(`  ${i+1}. ${actName(x.a)} -> speakers: ${spkText(k,x.s)[0]}`+(ev?` [${ev}]`:''));out.push('     '+x.text)})}
  return out.join('\n');
@@ -304,9 +310,26 @@ document.addEventListener('click',ev=>{
 $('undo').onclick=()=>{st.acts.pop();stopTmp();draw()};
 $('reset').onclick=()=>{st.acts=[];stopTmp();draw()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('toast').textContent='Copied.'}catch(e){$('toast').textContent='Copying is not allowed here.'}};
-fetch('cases.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>{
- D=j;st.acts=st.acts.filter(a=>D.actions[a]||(a.startsWith('pick:')&&D.sources[a.slice(5)]));draw();
-}).catch(e=>{$('err').hidden=false;$('err').textContent='cases.json could not be read: '+e.message});
+// Each car has its own cases file, listed in cars.json. The car is chosen with #<id> in the address.
+let CARS=[],car=null;
+const getJSON=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json()});
+function drawCars(){
+ $('cars').innerHTML='<span>Car:</span>'+CARS.map(c=>`<button data-car="${esc(c.id)}" aria-pressed="${c===car}">${esc(c.name)}</button>`).join('')+(car&&car.setup?`<small>${esc(car.setup)}</small>`:'');
+}
+async function loadCar(id){
+ const c=CARS.find(x=>x.id===id)||CARS[0];
+ try{D=await getJSON(c.file);car=c;$('err').hidden=true}
+ catch(e){$('err').hidden=false;$('err').textContent='Could not read '+e.message;return}
+ st.acts=[];stopTmp();drawCars();draw();
+ try{localStorage.setItem(KEY+'-car',c.id)}catch(e){}
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-car]');if(!b)return;history.replaceState(null,'','#'+b.dataset.car);loadCar(b.dataset.car)});
+window.addEventListener('hashchange',()=>loadCar(location.hash.slice(1)));
+getJSON('cars.json').then(list=>{
+ CARS=list;let id=location.hash.slice(1);
+ if(!id){try{id=localStorage.getItem(KEY+'-car')||''}catch(e){}}
+ loadCar(id);
+}).catch(e=>{$('err').hidden=false;$('err').textContent='Could not read '+e.message});
 }
 </script>
 </body>

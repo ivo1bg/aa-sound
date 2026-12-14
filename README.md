@@ -8,14 +8,27 @@ An interactive page that shows what happens to the car audio (BMW NBT Evo, nbt-a
 - **Mode B**: "Disable Entertainment audio source" ticked (`0xb8`)
 - **Requested**: mode A, plus the car source comes back when AA is paused
 
-The page itself has no case logic in it. All cases are in **`cases.json`**.
+The page itself has no case logic in it. Every car has its own cases file, and **`cars.json`** lists the cars. The page shows a "Car:" switch at the top; `#<id>` in the address opens a car directly, for example `…/aa-sound/#ivo-g30`.
 
-## Adding or changing a case
+| car | file | owner |
+|---|---|---|
+| G30, NBT Evo (2442a86, `NBT_BROWSER_IDLE_S=2`) | `cases.json` | ivo1bg |
 
-1. Open `cases.json` on GitHub and click the pencil (Edit).
-2. Add a rule to `rules`, or change one. **Order matters:** the page uses the first rule that matches, so put specific rules (with `when`) above general ones.
-3. Commit (or open a pull request). The "Check cases.json" action validates the file. If it shows a red ✗, the page would break, so fix the reported line first.
-4. GitHub Pages updates the site within a minute or two.
+**Please don't change `cases.json`.** Those cases match what my car really does, and the proven ones are from its logs. If your car behaves differently, that's a new car file, not a change to mine. Pull requests that change `cases.json` won't be merged. Comment in the PR or open an issue instead.
+
+## Adding your car
+
+1. **Make your file.** Copy `cases.json` into a new file `cars/<you>-<car>.json`, for example `cars/araemo-f30.json`. On GitHub: open `cases.json`, click "Raw", copy everything, then go to **Add file → Create new file**, type the name `cars/araemo-f30.json` and paste.
+2. **Change it to match your car.** Change the modes, rules and evidence, and set `about` to your build and env vars. Mark what you saw in your own log as `proven`. Leave what you didn't test as `likely` or `untested`, or delete it.
+3. **Add your car to `cars.json`:**
+   ```json
+   { "id": "araemo-f30", "name": "araemo: F30, NBT Evo", "file": "cars/araemo-f30.json",
+     "owner": "araemo", "setup": "build ..., NBT_BROWSER_IDLE_S=10" }
+   ```
+   `id` may use only `a-z`, `0-9` and `-`.
+4. **Propose changes / open a pull request.** The "Check cases.json" action validates `cars.json` and every cases file. If it shows a red ✗, fix the reported line first. After the merge, GitHub Pages updates the site within a minute or two.
+
+After that, you change your own file the same way. **Order matters inside a file:** the page uses the first rule that matches, so put specific rules (with `when`) above general ones.
 
 ### A rule
 

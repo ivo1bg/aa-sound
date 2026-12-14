@@ -1,0 +1,4 @@
+[
+  { "id": "ivo-g30", "name": "Ivo: G30, NBT Evo", "file": "cases.json", "owner": "ivo1bg",
+    "setup": "nbt-aad 2442a86 (#454), browser audio, NBT_PAUSE_ON_SOURCE_SWITCH=1, NBT_BROWSER_IDLE_S=2" }
+]
