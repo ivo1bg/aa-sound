@@ -12,9 +12,9 @@ try {
 
 const STATUS = ['ok', 'bad', 'want', 'unk', 'nop'];
 const EVID = ['proven', 'likely', 'untested', 'requested', 'none'];
-const WHEN = ['aa', 'spk', 'src', 'jp', 'held', 'same'];
+const WHEN = ['aa', 'spk', 'src', 'jp', 'held', 'same', 'scr'];
 const THEN = ['aa', 'spk', 'src', 'jp', 'held'];
-const VAL = { aa: ['play', 'pause'], spk: ['aa', 'car', 'none'], jp: [true, false], held: [true, false], same: [true, false] };
+const VAL = { aa: ['play', 'pause'], spk: ['aa', 'car', 'none'], scr: ['aa', 'idrive'], jp: [true, false], held: [true, false], same: [true, false] };
 
 const need = (o, k, where) => { if (typeof o?.[k] !== 'string' || !o[k].trim()) errs.push(`${where}: "${k}" is missing or empty`); };
 for (const k of ['modes', 'sources', 'actions']) if (!d[k] || typeof d[k] !== 'object') errs.push(`"${k}" is missing`);
