@@ -25,13 +25,13 @@ const modes = Object.keys(d.modes), srcs = Object.keys(d.sources), acts = [...Ob
 VAL.src = srcs;
 const okVal = (k, v) => (Array.isArray(v) ? v : [v]).every(x => VAL[k].includes(x));
 
-for (const [k, m] of Object.entries(d.modes)) { need(m, 'bg', `modes.${k}`); need(m, 'en', `modes.${k}`); }
-for (const [k, s] of Object.entries(d.sources)) { need(s, 'bg', `sources.${k}`); need(s, 'en', `sources.${k}`); }
-for (const [k, a] of Object.entries(d.actions)) { need(a, 'bg', `actions.${k}`); need(a, 'en', `actions.${k}`); }
+for (const [k, m] of Object.entries(d.modes)) need(m, 'name', `modes.${k}`);
+for (const [k, s] of Object.entries(d.sources)) need(s, 'name', `sources.${k}`);
+for (const [k, a] of Object.entries(d.actions)) need(a, 'name', `actions.${k}`);
 for (const k of ['src', 'aa', 'spk']) if (!d.start || !okVal(k, d.start[k])) errs.push(`start.${k} is not valid`);
 
 d.rules.forEach((r, i) => {
-  const w = `rules[${i}]` + (r.bg ? ` ("${String(r.bg).slice(0, 40)}...")` : '');
+  const w = `rules[${i}]` + (r.text ? ` ("${String(r.text).slice(0, 40)}...")` : '');
   const list = v => (Array.isArray(v) ? v : [v]);
   if (r.mode !== '*' && !list(r.mode).every(m => modes.includes(m))) errs.push(`${w}: unknown mode ${JSON.stringify(r.mode)}`);
   if (!list(r.action).every(a => acts.includes(a))) errs.push(`${w}: unknown action ${JSON.stringify(r.action)}`);
@@ -45,11 +45,11 @@ d.rules.forEach((r, i) => {
   }
   if (!STATUS.includes(r.status)) errs.push(`${w}: status must be one of ${STATUS.join(', ')}`);
   if (r.evidence !== undefined && !EVID.includes(r.evidence)) errs.push(`${w}: evidence must be one of ${EVID.join(', ')}`);
-  need(r, 'bg', w); need(r, 'en', w);
+  need(r, 'text', w);
 });
 
 (d.presets || []).forEach((p, i) => {
-  need(p, 'bg', `presets[${i}]`); need(p, 'en', `presets[${i}]`);
+  need(p, 'name', `presets[${i}]`);
   for (const a of p.actions || []) {
     const ok = d.actions[a] || (a.startsWith('pick:') && d.sources[a.slice(5)]);
     if (!ok) errs.push(`presets[${i}]: unknown action "${a}"`);
